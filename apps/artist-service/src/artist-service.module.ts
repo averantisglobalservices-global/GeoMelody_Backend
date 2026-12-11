@@ -8,6 +8,8 @@ import { GeoMelodyConfigModule } from '@geomelody/config';
 import { StorageModule } from '@geomelody/storage';
 
 import { ProfileModule } from './profile/profile.module';
+import { TrackTestModule } from './track-test/track-test.module';
+
 
 @Module({
   imports: [
@@ -85,6 +87,7 @@ import { ProfileModule } from './profile/profile.module';
     }),
 
     ProfileModule,
+    TrackTestModule,
   ],
 })
 export class ArtistServiceModule {}

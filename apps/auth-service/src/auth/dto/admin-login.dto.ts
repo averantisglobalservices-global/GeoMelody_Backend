@@ -25,4 +25,5 @@ export class AdminLoginDto {
     message: 'Password must contain at least 8 characters.',
   })
   password!: string;
+  
 }

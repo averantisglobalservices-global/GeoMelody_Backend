@@ -1,25 +1,19 @@
 
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import {
+  ValidationPipe,
+  BadRequestException,
+} from '@nestjs/common';
 import { AuthServiceModule } from './auth-service.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AuthServiceModule);
 
-  // CORS Configuration
   app.enableCors({
     origin: [
-      //'https://your-frontend-domain.com',
       'http://localhost:5173',
     ],
-    methods: [
-      'GET',
-      'POST',
-      'PUT',
-      'PATCH',
-      'DELETE',
-      'OPTIONS',
-    ],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: [
       'Content-Type',
       'Authorization',
@@ -34,6 +28,18 @@ async function bootstrap() {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+
+      exceptionFactory: (errors) => {
+        const messages = errors.flatMap((error) =>
+          Object.values(error.constraints || {}),
+        );
+
+        return new BadRequestException({
+          success: false,
+          statusCode: 400,
+          message: messages[0] || 'Validation failed',
+        });
+      },
     }),
   );
 

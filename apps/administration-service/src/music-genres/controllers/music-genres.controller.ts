@@ -38,16 +38,22 @@ export class MusicGenresController {
 
   @Get()
   @Permissions('MUSIC_GENRE_VIEW')
-  async findAll() {
-    const musicGenres = await this.musicGenresService.findAll();
+async findAll() {
+  const musicGenres = await this.musicGenresService.findAll();
 
-    return musicGenres.map((musicGenre) => ({
-      ...musicGenre,
-      image: musicGenre.image
-        ? this.storageService.getUrl(musicGenre.image)
-        : null,
-    }));
-  }
+  const data = musicGenres.map((musicGenre) => ({
+    ...musicGenre,
+    image: musicGenre.image
+      ? this.storageService.getUrl(musicGenre.image)
+      : null,
+  }));
+
+  return {
+    success: true,
+    message: 'Music genres fetched successfully',
+    data,
+  };
+}
 
   @Get(':id')
   @Permissions('MUSIC_GENRE_VIEW')

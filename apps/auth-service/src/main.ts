@@ -9,7 +9,7 @@ async function bootstrap() {
   // CORS Configuration
   app.enableCors({
     origin: [
-      //'https://your-frontend-domain.com',
+      'https://your-frontend-domain.com',
       'http://localhost:5173',
     ],
     methods: [

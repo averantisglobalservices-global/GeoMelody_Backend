@@ -78,10 +78,14 @@ import { InstrumentsModule } from './instruments/instruments.module';
           );
         }
 
-        const expiresIn =
-          configService.get<string>(
-            'JWT_ACCESS_EXPIRES_IN',
-          ) ?? '15m';
+        // const expiresIn =
+        //   configService.get<string>(
+        //     'JWT_ACCESS_EXPIRES_IN',
+        //   ) ?? '15m';
+          const expiresIn =
+  configService.get<string>(
+    'JWT_ACCESS_EXPIRES_IN',
+  ) ?? '1d';
 
         return {
           secret,

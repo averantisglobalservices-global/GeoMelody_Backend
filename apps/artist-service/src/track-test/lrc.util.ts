@@ -33,6 +33,8 @@ export function parseLyrics(raw: string): ParsedLyrics {
     }
   }
 
+  
+
   if (synced) {
     return {
       synced,

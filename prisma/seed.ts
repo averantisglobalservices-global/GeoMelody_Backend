@@ -197,6 +197,36 @@ const permissions = [
     description: 'Activate or deactivate music genre master data',
   },
 
+    // ----------------------------------------------------------
+  // LANGUAGE MASTER
+  // ----------------------------------------------------------
+
+  {
+    code: 'LANGUAGE_VIEW',
+    name: 'View Languages',
+    description: 'View language master data',
+  },
+  {
+    code: 'LANGUAGE_CREATE',
+    name: 'Create Languages',
+    description: 'Create language master data',
+  },
+  {
+    code: 'LANGUAGE_UPDATE',
+    name: 'Update Languages',
+    description: 'Update language master data',
+  },
+  {
+    code: 'LANGUAGE_DELETE',
+    name: 'Delete Languages',
+    description: 'Soft delete language master data',
+  },
+  {
+    code: 'LANGUAGE_STATUS_UPDATE',
+    name: 'Update Language Status',
+    description: 'Activate or deactivate language master data',
+  },
+
   {
     code: 'ARTIST_ROLE_VIEW',
     name: 'View Artist Roles',
@@ -627,6 +657,21 @@ const musicGenres = [
   },
 ] as const;
 
+// ============================================================
+// LANGUAGES
+// ============================================================
+
+const languages = [
+  { code: 'EN', name: 'English', sortOrder: 1 },
+  { code: 'HI', name: 'Hindi', sortOrder: 2 },
+  { code: 'BN', name: 'Bengali', sortOrder: 3 },
+  { code: 'TA', name: 'Tamil', sortOrder: 4 },
+  { code: 'TE', name: 'Telugu', sortOrder: 5 },
+  { code: 'MR', name: 'Marathi', sortOrder: 6 },
+  { code: 'GU', name: 'Gujarati', sortOrder: 7 },
+  { code: 'PA', name: 'Punjabi', sortOrder: 8 },
+] as const;
+
 const artistRoles = [
   {
     code: 'SINGER',
@@ -846,6 +891,12 @@ const rolePermissions: Record<string, string[]> = {
     'ARTIST_ROLE_DELETE',
     'ARTIST_ROLE_STATUS_UPDATE',
 
+    'LANGUAGE_VIEW',
+    'LANGUAGE_CREATE',
+    'LANGUAGE_UPDATE',
+    'LANGUAGE_DELETE',
+    'LANGUAGE_STATUS_UPDATE',
+
 
 
     'MUSIC_VIEW',
@@ -933,42 +984,42 @@ const rolePermissions: Record<string, string[]> = {
 
 const users = [
   {
-    email: 'superadmin@geomelody.local',
+    email: 'superadmin@geomelody.com',
     firstName: 'Super',
     lastName: 'Administrator',
     roleCode: 'SUPER_ADMINISTRATOR',
     passwordEnv: 'SEED_SUPER_ADMIN_PASSWORD',
   },
   {
-    email: 'businessadmin@geomelody.local',
+    email: 'businessadmin@geomelody.com',
     firstName: 'Business',
     lastName: 'Administrator',
     roleCode: 'BUSINESS_ADMINISTRATOR',
     passwordEnv: 'SEED_BUSINESS_ADMIN_PASSWORD',
   },
   {
-    email: 'support@geomelody.local',
+    email: 'support@geomelody.com',
     firstName: 'Customer',
     lastName: 'Support',
     roleCode: 'CUSTOMER_SUPPORT',
     passwordEnv: 'SEED_CUSTOMER_SUPPORT_PASSWORD',
   },
   {
-    email: 'moderator@geomelody.local',
+    email: 'moderator@geomelody.com',
     firstName: 'Content',
     lastName: 'Moderator',
     roleCode: 'MODERATOR',
     passwordEnv: 'SEED_MODERATOR_PASSWORD',
   },
   {
-    email: 'artist@geomelody.local',
+    email: 'artist@geomelody.com',
     firstName: 'Demo',
     lastName: 'Artist',
     roleCode: 'ARTIST',
     passwordEnv: 'SEED_ARTIST_PASSWORD',
   },
   {
-    email: 'listener@geomelody.local',
+    email: 'listener@geomelody.com',
     firstName: 'Demo',
     lastName: 'Listener',
     roleCode: 'LISTENER',
@@ -1137,6 +1188,40 @@ async function seedMusicGenres() {
     });
   }
 
+  // ============================================================
+// SEED LANGUAGES
+// ============================================================
+
+async function seedLanguages() {
+  console.log('Seeding languages...');
+
+  for (const language of languages) {
+    await prisma.language.upsert({
+      where: {
+        code: language.code,
+      },
+
+      update: {
+        name: language.name,
+        status: 1,
+        sortOrder: language.sortOrder,
+        deletedAt: null,
+      },
+
+      create: {
+        code: language.code,
+        name: language.name,
+        status: 1,
+        sortOrder: language.sortOrder,
+      },
+    });
+  }
+
+  console.log(
+    `Seeded ${languages.length} languages.`,
+  );
+}
+
   console.log(
     `Seeded ${musicGenres.length} music genres.`,
   );
@@ -1198,6 +1283,40 @@ async function seedInstruments() {
 
   console.log(
     `Seeded ${instruments.length} instruments.`,
+  );
+}
+
+// ============================================================
+// SEED LANGUAGES
+// ============================================================
+
+async function seedLanguages() {
+  console.log('Seeding languages...');
+
+  for (const language of languages) {
+    await prisma.language.upsert({
+      where: {
+        code: language.code,
+      },
+
+      update: {
+        name: language.name,
+        status: 1,
+        sortOrder: language.sortOrder,
+        deletedAt: null,
+      },
+
+      create: {
+        code: language.code,
+        name: language.name,
+        status: 1,
+        sortOrder: language.sortOrder,
+      },
+    });
+  }
+
+  console.log(
+    `Seeded ${languages.length} languages.`,
   );
 }
 
@@ -1410,6 +1529,8 @@ async function main() {
 
   await seedMusicGenres();
 
+  
+
   await seedArtistRoles();
 
   await seedInstruments();
@@ -1418,6 +1539,9 @@ async function main() {
   await seedRolePermissions();
 
   await seedUsers();
+
+
+  await seedLanguages();
 
   console.log('');
   console.log('========================================');

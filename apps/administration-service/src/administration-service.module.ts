@@ -14,6 +14,7 @@ import { AdminUsersModule } from './admin-users/admin-users.module';
 import { MusicGenresModule } from './music-genres/music-genres.module';
 import { ArtistRolesModule } from './artist-roles/artist-roles.module';
 import { InstrumentsModule } from './instruments/instruments.module';
+import { LanguagesModule } from './languages/languages.module';
 
 @Module({
   imports: [
@@ -102,6 +103,7 @@ import { InstrumentsModule } from './instruments/instruments.module';
     MusicGenresModule,
     ArtistRolesModule,
     InstrumentsModule,
+    LanguagesModule,
   ],
 })
 export class AdministrationServiceModule {}

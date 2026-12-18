@@ -732,3 +732,19 @@ model EventType {
 
   @@index([isActive, sortOrder])
 }
+
+model Language {
+  id        String    @id @default(uuid())
+  code      String    @unique
+  name      String
+  status    Int       @default(1)
+  sortOrder Int       @default(0)
+  deletedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([deletedAt])
+  @@index([sortOrder])
+}

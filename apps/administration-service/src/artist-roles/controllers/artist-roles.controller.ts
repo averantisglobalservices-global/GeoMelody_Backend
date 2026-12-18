@@ -1,3 +1,4 @@
+
 import {
   Body,
   Controller,
@@ -18,12 +19,8 @@ import { StorageService } from '@geomelody/storage';
 import {
   JwtAuthGuard,
   Permissions,
-  PermissionsGuard,           
+  PermissionsGuard,
 } from '@geomelody/auth';
-
-//import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
-// import { PermissionsGuard } from '../../auth/guards/permissions.guard';
-// import { Permissions } from '../../auth/decorators/permissions.decorator';
 
 import { CreateArtistRoleDto } from '../dto/create-artist-role.dto';
 import { UpdateArtistRoleDto } from '../dto/update-artist-role.dto';
@@ -44,17 +41,20 @@ export class ArtistRolesController {
   @Get()
   @Permissions('ARTIST_ROLE_VIEW')
   async findAll() {
-    const artistRoles =
-      await this.artistRolesService.findAll();
+    const artistRoles = await this.artistRolesService.findAll();
 
-    return artistRoles.map((artistRole) => ({
+    const data = artistRoles.map((artistRole) => ({
       ...artistRole,
       image: artistRole.image
-        ? this.storageService.getUrl(
-            artistRole.image,
-          )
+        ? this.storageService.getUrl(artistRole.image)
         : null,
     }));
+
+    return {
+      success: true,
+      message: 'Artist roles fetched successfully',
+      data,
+    };
   }
 
   /**
@@ -62,30 +62,25 @@ export class ArtistRolesController {
    */
   @Get(':id')
   @Permissions('ARTIST_ROLE_VIEW')
-  async findOne(
-    @Param('id') id: string,
-  ) {
-    const artistRole =
-      await this.artistRolesService.findOne(id);
+  async findOne(@Param('id') id: string) {
+    const artistRole = await this.artistRolesService.findOne(id);
 
-    return {
+    const data = {
       ...artistRole,
       image: artistRole.image
-        ? this.storageService.getUrl(
-            artistRole.image,
-          )
+        ? this.storageService.getUrl(artistRole.image)
         : null,
+    };
+
+    return {
+      success: true,
+      message: 'Artist role fetched successfully',
+      data,
     };
   }
 
   /**
    * Create artist role
-   *
-   * multipart/form-data:
-   * name
-   * code
-   * sortOrder
-   * image
    */
   @Post()
   @Permissions('ARTIST_ROLE_CREATE')
@@ -100,41 +95,35 @@ export class ArtistRolesController {
   ) {
     let imageKey: string | undefined;
 
-    /**
-     * Upload image through StorageService.
-     */
     if (file) {
-      imageKey =
-        await this.storageService.upload(
-          file,
-          'artist-roles',
-        );
+      imageKey = await this.storageService.upload(
+        file,
+        'artist-roles',
+      );
     }
 
     try {
-      const artistRole =
-        await this.artistRolesService.create(
-          dto,
-          imageKey,
-        );
+      const artistRole = await this.artistRolesService.create(
+        dto,
+        imageKey,
+      );
 
-      return {
+      const data = {
         ...artistRole,
         image: artistRole.image
-          ? this.storageService.getUrl(
-              artistRole.image,
-            )
+          ? this.storageService.getUrl(artistRole.image)
           : null,
       };
+
+      return {
+        success: true,
+        message: 'Artist role created successfully',
+        data,
+      };
     } catch (error) {
-      /**
-       * If DB creation fails after the image
-       * was uploaded, clean up the new file.
-       */
+      // Remove uploaded image if database creation fails.
       if (imageKey) {
-        await this.storageService.delete(
-          imageKey,
-        );
+        await this.storageService.delete(imageKey);
       }
 
       throw error;
@@ -143,12 +132,6 @@ export class ArtistRolesController {
 
   /**
    * Update artist role
-   *
-   * multipart/form-data:
-   * name
-   * code
-   * sortOrder
-   * image
    */
   @Patch(':id')
   @Permissions('ARTIST_ROLE_UPDATE')
@@ -164,42 +147,36 @@ export class ArtistRolesController {
   ) {
     let imageKey: string | undefined;
 
-    /**
-     * Upload the new image first.
-     */
     if (file) {
-      imageKey =
-        await this.storageService.upload(
-          file,
-          'artist-roles',
-        );
+      imageKey = await this.storageService.upload(
+        file,
+        'artist-roles',
+      );
     }
 
     try {
-      const artistRole =
-        await this.artistRolesService.update(
-          id,
-          dto,
-          imageKey,
-        );
+      const artistRole = await this.artistRolesService.update(
+        id,
+        dto,
+        imageKey,
+      );
 
-      return {
+      const data = {
         ...artistRole,
         image: artistRole.image
-          ? this.storageService.getUrl(
-              artistRole.image,
-            )
+          ? this.storageService.getUrl(artistRole.image)
           : null,
       };
+
+      return {
+        success: true,
+        message: 'Artist role updated successfully',
+        data,
+      };
     } catch (error) {
-      /**
-       * If DB update fails after uploading the
-       * new image, remove the new file.
-       */
+      // Remove newly uploaded image if database update fails.
       if (imageKey) {
-        await this.storageService.delete(
-          imageKey,
-        );
+        await this.storageService.delete(imageKey);
       }
 
       throw error;
@@ -208,10 +185,6 @@ export class ArtistRolesController {
 
   /**
    * Activate / deactivate artist role
-   *
-   * status:
-   * 1 = active
-   * 0 = inactive
    */
   @Patch(':id/status')
   @Permissions('ARTIST_ROLE_STATUS_UPDATE')
@@ -219,10 +192,27 @@ export class ArtistRolesController {
     @Param('id') id: string,
     @Body() dto: UpdateArtistRoleStatusDto,
   ) {
-    return this.artistRolesService.updateStatus(
+    const result = await this.artistRolesService.updateStatus(
       id,
       dto.status,
     );
+
+    const data = {
+      ...result,
+      ...(result && 'image' in result
+        ? {
+            image: result.image
+              ? this.storageService.getUrl(result.image)
+              : null,
+          }
+        : {}),
+    };
+
+    return {
+      success: true,
+      message: 'Artist role status updated successfully',
+      data,
+    };
   }
 
   /**
@@ -230,9 +220,13 @@ export class ArtistRolesController {
    */
   @Delete(':id')
   @Permissions('ARTIST_ROLE_DELETE')
-  async remove(
-    @Param('id') id: string,
-  ) {
-    return this.artistRolesService.remove(id);
+  async remove(@Param('id') id: string) {
+    const result = await this.artistRolesService.remove(id);
+
+    return {
+      success: true,
+      message: 'Artist role deleted successfully',
+      data: result,
+    };
   }
 }

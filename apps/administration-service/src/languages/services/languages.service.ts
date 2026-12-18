@@ -1,4 +1,3 @@
-
 import {
   ConflictException,
   Injectable,
@@ -6,6 +5,7 @@ import {
 } from '@nestjs/common';
 
 import { DatabaseService } from '@geomelody/database';
+import { StorageService } from '@geomelody/storage';
 
 import { CreateLanguageDto } from '../dto/create-language.dto';
 import { UpdateLanguageDto } from '../dto/update-language.dto';
@@ -14,6 +14,7 @@ import { UpdateLanguageDto } from '../dto/update-language.dto';
 export class LanguagesService {
   constructor(
     private readonly databaseService: DatabaseService,
+    private readonly storageService: StorageService,
   ) {}
 
   async findAll() {
@@ -33,13 +34,12 @@ export class LanguagesService {
   }
 
   async findOne(id: string) {
-    const language =
-      await this.databaseService.language.findFirst({
-        where: {
-          id,
-          deletedAt: null,
-        },
-      });
+    const language = await this.databaseService.language.findFirst({
+      where: {
+        id,
+        deletedAt: null,
+      },
+    });
 
     if (!language) {
       throw new NotFoundException('Language not found');
@@ -48,7 +48,7 @@ export class LanguagesService {
     return language;
   }
 
-  async create(dto: CreateLanguageDto) {
+  async create(dto: CreateLanguageDto, image?: string) {
     const code = this.normalizeCode(dto.code);
 
     const existingLanguage =
@@ -59,32 +59,27 @@ export class LanguagesService {
       });
 
     if (existingLanguage) {
-      throw new ConflictException(
-        'Language code already exists',
-      );
+      throw new ConflictException('Language code already exists');
     }
 
     return this.databaseService.language.create({
       data: {
         name: dto.name.trim(),
         code,
+        image: image ?? null,
         status: 1,
         sortOrder: dto.sortOrder ?? 0,
       },
     });
   }
 
-  async update(
-    id: string,
-    dto: UpdateLanguageDto,
-  ) {
-    const language =
-      await this.databaseService.language.findFirst({
-        where: {
-          id,
-          deletedAt: null,
-        },
-      });
+  async update(id: string, dto: UpdateLanguageDto, image?: string) {
+    const language = await this.databaseService.language.findFirst({
+      where: {
+        id,
+        deletedAt: null,
+      },
+    });
 
     if (!language) {
       throw new NotFoundException('Language not found');
@@ -104,14 +99,12 @@ export class LanguagesService {
           });
 
         if (existingLanguage) {
-          throw new ConflictException(
-            'Language code already exists',
-          );
+          throw new ConflictException('Language code already exists');
         }
       }
     }
 
-    return this.databaseService.language.update({
+    const updatedLanguage = await this.databaseService.language.update({
       where: {
         id: language.id,
       },
@@ -127,21 +120,36 @@ export class LanguagesService {
         ...(dto.sortOrder !== undefined && {
           sortOrder: dto.sortOrder,
         }),
+
+        ...(image !== undefined && {
+          image,
+        }),
       },
     });
+
+    // Delete previous image only after successful database update.
+    if (
+      image !== undefined &&
+      language.image &&
+      language.image !== image
+    ) {
+      try {
+        await this.storageService.delete(language.image);
+      } catch (error) {
+        console.error('Failed to delete old language image:', error);
+      }
+    }
+
+    return updatedLanguage;
   }
 
-  async updateStatus(
-    id: string,
-    status: number,
-  ) {
-    const language =
-      await this.databaseService.language.findFirst({
-        where: {
-          id,
-          deletedAt: null,
-        },
-      });
+  async updateStatus(id: string, status: number) {
+    const language = await this.databaseService.language.findFirst({
+      where: {
+        id,
+        deletedAt: null,
+      },
+    });
 
     if (!language) {
       throw new NotFoundException('Language not found');
@@ -158,13 +166,12 @@ export class LanguagesService {
   }
 
   async remove(id: string) {
-    const language =
-      await this.databaseService.language.findFirst({
-        where: {
-          id,
-          deletedAt: null,
-        },
-      });
+    const language = await this.databaseService.language.findFirst({
+      where: {
+        id,
+        deletedAt: null,
+      },
+    });
 
     if (!language) {
       throw new NotFoundException('Language not found');
@@ -182,9 +189,6 @@ export class LanguagesService {
   }
 
   private normalizeCode(code: string): string {
-    return code
-      .trim()
-      .toUpperCase()
-      .replace(/\s+/g, '_');
+    return code.trim().toUpperCase().replace(/\s+/g, '_');
   }
 }

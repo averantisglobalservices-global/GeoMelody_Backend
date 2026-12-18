@@ -13,13 +13,13 @@ export class UpdateLanguageDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(20)
-  code?: string;
+  code!: string;
 
   @IsOptional()
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
-  name?: string;
+  name!: string;
 
   @IsOptional()
   @IsInt()

@@ -61,87 +61,114 @@ export class LanguagesService {
     if (existingLanguage) {
       throw new ConflictException('Language code already exists');
     }
+    const name = dto.name.trim();
+
+      const existingName = await this.databaseService.language.findUnique({
+        where: { name },
+      });
+
+      if (existingName) {
+        throw new ConflictException('Language name already exists');
+      }
 
     return this.databaseService.language.create({
       data: {
-        name: dto.name.trim(),
+        name,
         code,
         image: image ?? null,
         status: 1,
-        sortOrder: dto.sortOrder ?? 0,
+        sortOrder: dto.sortOrder !== undefined
+        ? Number(dto.sortOrder)
+        : 0,
       },
     });
   }
 
   async update(id: string, dto: UpdateLanguageDto, image?: string) {
-    const language = await this.databaseService.language.findFirst({
-      where: {
-        id,
-        deletedAt: null,
-      },
-    });
+  const language = await this.databaseService.language.findFirst({
+    where: {
+      id,
+      deletedAt: null,
+    },
+  });
 
-    if (!language) {
-      throw new NotFoundException('Language not found');
-    }
-
-    let code: string | undefined;
-
-    if (dto.code !== undefined) {
-      code = this.normalizeCode(dto.code);
-
-      if (code !== language.code) {
-        const existingLanguage =
-          await this.databaseService.language.findUnique({
-            where: {
-              code,
-            },
-          });
-
-        if (existingLanguage) {
-          throw new ConflictException('Language code already exists');
-        }
-      }
-    }
-
-    const updatedLanguage = await this.databaseService.language.update({
-      where: {
-        id: language.id,
-      },
-      data: {
-        ...(dto.name !== undefined && {
-          name: dto.name.trim(),
-        }),
-
-        ...(code !== undefined && {
-          code,
-        }),
-
-        ...(dto.sortOrder !== undefined && {
-          sortOrder: dto.sortOrder,
-        }),
-
-        ...(image !== undefined && {
-          image,
-        }),
-      },
-    });
-
-    // Delete previous image only after successful database update.
-    if (
-      image !== undefined &&
-      language.image &&
-      language.image !== image
-    ) {
-      try {
-        await this.storageService.delete(language.image);
-      } catch (error) {
-        console.error('Failed to delete old language image:', error);
-      }
-    }
-
-    return updatedLanguage;
+  if (!language) {
+    throw new NotFoundException('Language not found');
   }
+
+  let code: string | undefined;
+  let name: string | undefined;
+
+  // Check unique language code
+  if (dto.code !== undefined) {
+    code = this.normalizeCode(dto.code);
+
+    if (code !== language.code) {
+      const existingLanguage =
+        await this.databaseService.language.findUnique({
+          where: { code },
+        });
+
+      if (existingLanguage) {
+        throw new ConflictException('Language code already exists');
+      }
+    }
+  }
+
+  // Check unique language name
+  if (dto.name !== undefined) {
+    name = dto.name.trim();
+
+    if (name !== language.name) {
+      const existingName =
+        await this.databaseService.language.findUnique({
+          where: { name },
+        });
+
+      if (existingName) {
+        throw new ConflictException('Language name already exists');
+      }
+    }
+  }
+
+  const updatedLanguage = await this.databaseService.language.update({
+    where: {
+      id: language.id,
+    },
+    data: {
+      ...(name !== undefined && {
+        name,
+      }),
+
+      ...(code !== undefined && {
+        code,
+      }),
+
+      ...(dto.sortOrder !== undefined && {
+        sortOrder: Number(dto.sortOrder),
+      }),
+
+      ...(image !== undefined && {
+        image,
+      }),
+    },
+  });
+
+  // Delete previous image only after successful database update.
+  if (
+    image !== undefined &&
+    language.image &&
+    language.image !== image
+  ) {
+    try {
+      await this.storageService.delete(language.image);
+    } catch (error) {
+      console.error('Failed to delete old language image:', error);
+    }
+  }
+
+  return updatedLanguage;
+}
 
   async updateStatus(id: string, status: number) {
     const language = await this.databaseService.language.findFirst({

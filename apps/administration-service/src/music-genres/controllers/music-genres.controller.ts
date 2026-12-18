@@ -1,3 +1,4 @@
+
 import {
   Body,
   Controller,
@@ -20,14 +21,11 @@ import {
   PermissionsGuard,
 } from '@geomelody/auth';
 
-// import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
-// import { PermissionsGuard } from '../../auth/guards/permissions.guard';
-// import { Permissions } from '../../auth/decorators/permissions.decorator';
-
 import { CreateMusicGenreDto } from '../dto/create-music-genre.dto';
 import { UpdateMusicGenreDto } from '../dto/update-music-genre.dto';
 import { UpdateMusicGenreStatusDto } from '../dto/update-music-genre-status.dto';
 import { MusicGenresService } from '../services/music-genres.service';
+
 @Controller('api/v1/admin/music-genres')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 export class MusicGenresController {
@@ -36,38 +34,47 @@ export class MusicGenresController {
     private readonly storageService: StorageService,
   ) {}
 
+  // Get all music genres
   @Get()
   @Permissions('MUSIC_GENRE_VIEW')
-async findAll() {
-  const musicGenres = await this.musicGenresService.findAll();
+  async findAll() {
+    const musicGenres = await this.musicGenresService.findAll();
 
-  const data = musicGenres.map((musicGenre) => ({
-    ...musicGenre,
-    image: musicGenre.image
-      ? this.storageService.getUrl(musicGenre.image)
-      : null,
-  }));
+    const data = musicGenres.map((musicGenre) => ({
+      ...musicGenre,
+      image: musicGenre.image
+        ? this.storageService.getUrl(musicGenre.image)
+        : null,
+    }));
 
-  return {
-    success: true,
-    message: 'Music genres fetched successfully',
-    data,
-  };
-}
+    return {
+      success: true,
+      message: 'Music genres fetched successfully',
+      data,
+    };
+  }
 
+  // Get music genre by ID
   @Get(':id')
   @Permissions('MUSIC_GENRE_VIEW')
   async findOne(@Param('id') id: string) {
     const musicGenre = await this.musicGenresService.findOne(id);
 
-    return {
+    const data = {
       ...musicGenre,
       image: musicGenre.image
         ? this.storageService.getUrl(musicGenre.image)
         : null,
     };
+
+    return {
+      success: true,
+      message: 'Music genre fetched successfully',
+      data,
+    };
   }
 
+  // Create music genre
   @Post()
   @Permissions('MUSIC_GENRE_CREATE')
   @UseInterceptors(
@@ -88,15 +95,20 @@ async findAll() {
     try {
       const musicGenre = await this.musicGenresService.create(dto, imageKey);
 
-      return {
+      const data = {
         ...musicGenre,
         image: musicGenre.image
           ? this.storageService.getUrl(musicGenre.image)
           : null,
       };
+
+      return {
+        success: true,
+        message: 'Music genre created successfully',
+        data,
+      };
     } catch (error) {
-      // If database creation fails after the file was uploaded,
-      // remove the newly uploaded file.
+      // Remove newly uploaded image if database creation fails.
       if (imageKey) {
         await this.storageService.delete(imageKey);
       }
@@ -105,6 +117,7 @@ async findAll() {
     }
   }
 
+  // Update music genre
   @Patch(':id')
   @Permissions('MUSIC_GENRE_UPDATE')
   @UseInterceptors(
@@ -130,15 +143,20 @@ async findAll() {
         imageKey,
       );
 
-      return {
+      const data = {
         ...musicGenre,
         image: musicGenre.image
           ? this.storageService.getUrl(musicGenre.image)
           : null,
       };
+
+      return {
+        success: true,
+        message: 'Music genre updated successfully',
+        data,
+      };
     } catch (error) {
-      // If database update fails after uploading the new image,
-      // remove the new file.
+      // Remove newly uploaded image if database update fails.
       if (imageKey) {
         await this.storageService.delete(imageKey);
       }
@@ -147,18 +165,46 @@ async findAll() {
     }
   }
 
+  // Update music genre status
   @Patch(':id/status')
   @Permissions('MUSIC_GENRE_STATUS_UPDATE')
   async updateStatus(
     @Param('id') id: string,
     @Body() dto: UpdateMusicGenreStatusDto,
   ) {
-    return this.musicGenresService.updateStatus(id, dto.status);
+    const result = await this.musicGenresService.updateStatus(
+      id,
+      dto.status,
+    );
+
+    const data = {
+      ...result,
+      ...(result && 'image' in result
+        ? {
+            image: result.image
+              ? this.storageService.getUrl(result.image)
+              : null,
+          }
+        : {}),
+    };
+
+    return {
+      success: true,
+      message: 'Music genre status updated successfully',
+      data,
+    };
   }
 
+  // Delete music genre
   @Delete(':id')
   @Permissions('MUSIC_GENRE_DELETE')
   async remove(@Param('id') id: string) {
-    return this.musicGenresService.remove(id);
+    const result = await this.musicGenresService.remove(id);
+
+    return {
+      success: true,
+      message: 'Music genre deleted successfully',
+      data: result,
+    };
   }
 }

@@ -1,4 +1,5 @@
 
+import { Type } from 'class-transformer';
 import {
   IsInt,
   IsNotEmpty,
@@ -20,6 +21,7 @@ export class CreateLanguageDto {
   name!: string;
 
   @IsOptional()
+  @Type(() => Number)
   @IsInt()
   @Min(0)
   sortOrder?: number;

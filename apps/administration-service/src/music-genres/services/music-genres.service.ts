@@ -48,30 +48,47 @@ export class MusicGenresService {
     return musicGenre;
   }
 
+
 async create(
   dto: CreateMusicGenreDto,
   image?: string,
 ) {
-  const code = dto.code?.trim()
-    ? this.normalizeCode(dto.code)
-    : this.normalizeCode(dto.name);
+  const name = dto.name.trim();
+  const code = this.normalizeCode(name);
 
-  const existingGenre =
-    await this.databaseService.musicGenre.findUnique({
+  // Check duplicate music genre name.
+  const existingName =
+    await this.databaseService.musicGenre.findFirst({
       where: {
-        code,
+        name: {
+          equals: name,
+          mode: 'insensitive',
+        },
+        deletedAt: null,
       },
     });
 
-  if (existingGenre) {
+  if (existingName) {
     throw new ConflictException(
-      'Music genre code already exists',
+      'Music genre name already exists',
+    );
+  }
+
+  // Check whether the generated code already exists.
+  const existingCode =
+    await this.databaseService.musicGenre.findUnique({
+      where: { code },
+    });
+
+  if (existingCode) {
+    throw new ConflictException(
+      'Generated music genre code already exists. Please use a different name.',
     );
   }
 
   return this.databaseService.musicGenre.create({
     data: {
-      name: dto.name.trim(),
+      name,
       code,
       image: image ?? null,
       status: 1,
@@ -80,7 +97,9 @@ async create(
   });
 }
 
+
   
+
 async update(
   id: string,
   dto: UpdateMusicGenreDto,
@@ -98,27 +117,55 @@ async update(
     throw new NotFoundException('Music genre not found');
   }
 
-  let code: string | undefined;
+  const name =
+    dto.name !== undefined
+      ? dto.name.trim()
+      : musicGenre.name;
 
-  // Use the provided code, or generate it from the updated name.
-  if (dto.code !== undefined) {
-    code = this.normalizeCode(dto.code);
-  } else if (dto.name !== undefined) {
-    code = this.normalizeCode(dto.name);
+  // Generate code automatically when the name changes.
+  const code =
+    dto.name !== undefined
+      ? this.normalizeCode(name)
+      : musicGenre.code;
+
+  // Check duplicate name.
+  if (
+    dto.name !== undefined &&
+    name.toLowerCase() !== musicGenre.name.toLowerCase()
+  ) {
+    const existingName =
+      await this.databaseService.musicGenre.findFirst({
+        where: {
+          name: {
+            equals: name,
+            mode: 'insensitive',
+          },
+          deletedAt: null,
+          NOT: {
+            id: musicGenre.id,
+          },
+        },
+      });
+
+    if (existingName) {
+      throw new ConflictException(
+        'Music genre name already exists',
+      );
+    }
   }
 
-  // Check duplicate code only when the code is changing.
-  if (code !== undefined && code !== musicGenre.code) {
-    const existingGenre =
+  // Check duplicate generated code.
+  if (code !== musicGenre.code) {
+    const existingCode =
       await this.databaseService.musicGenre.findUnique({
         where: {
           code,
         },
       });
 
-    if (existingGenre) {
+    if (existingCode) {
       throw new ConflictException(
-        'Music genre code already exists',
+        'Generated music genre code already exists. Please use a different name.',
       );
     }
   }
@@ -130,10 +177,7 @@ async update(
       },
       data: {
         ...(dto.name !== undefined && {
-          name: dto.name.trim(),
-        }),
-
-        ...(code !== undefined && {
+          name,
           code,
         }),
 
@@ -147,7 +191,7 @@ async update(
       },
     });
 
-  // Delete the previous image after successful database update.
+  // Delete previous image after successful database update.
   if (
     image !== undefined &&
     musicGenre.image &&

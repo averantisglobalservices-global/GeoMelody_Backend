@@ -735,7 +735,7 @@ model EventType {
 model Language {
   id        String    @id @default(uuid())
  code String
-  name      String    @unique
+  name      String    
   image     String?
   status    Int       @default(1)
   sortOrder Int       @default(0)

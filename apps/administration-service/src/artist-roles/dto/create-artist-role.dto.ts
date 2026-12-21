@@ -14,10 +14,7 @@ export class CreateArtistRoleDto {
   @MaxLength(100)
   name!: string;
 
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  code!: string;
+ 
 
   @IsOptional()
   @Type(() => Number)

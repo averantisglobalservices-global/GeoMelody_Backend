@@ -60,35 +60,41 @@ export class ArtistRolesService {
   /**
    * Create artist role.
    */
-  async create(
-    dto: CreateArtistRoleDto,
-    image?: string,
-  ) {
-    const code = this.normalizeCode(dto.code);
+  
+async create(
+  dto: CreateArtistRoleDto,
+  image?: string,
+) {
+  const name = dto.name.trim();
 
-    const existingArtistRole =
-      await this.databaseService.artistRole.findUnique({
-        where: {
-          code,
+  // Check duplicate artist role name.
+  const existingArtistRole =
+    await this.databaseService.artistRole.findFirst({
+      where: {
+        name: {
+          equals: name,
+          mode: 'insensitive',
         },
-      });
-
-    if (existingArtistRole) {
-      throw new ConflictException(
-        'Artist role code already exists',
-      );
-    }
-
-    return this.databaseService.artistRole.create({
-      data: {
-        name: dto.name.trim(),
-        code,
-        image: image ?? null,
-        status: 1,
-        sortOrder: dto.sortOrder ?? 0,
+        deletedAt: null,
       },
     });
+
+  if (existingArtistRole) {
+    throw new ConflictException(
+      'Artist role name already exists',
+    );
   }
+
+  return this.databaseService.artistRole.create({
+    data: {
+      name,
+      image: image ?? null,
+      status: 1,
+      sortOrder: dto.sortOrder ?? 0,
+    },
+  });
+}
+
 
   /**
    * Update artist role.
@@ -97,92 +103,96 @@ export class ArtistRolesService {
    * - new image key is saved to DB
    * - old image is deleted after DB update succeeds
    */
-  async update(
-    id: string,
-    dto: UpdateArtistRoleDto,
-    image?: string,
+  
+async update(
+  id: string,
+  dto: UpdateArtistRoleDto,
+  image?: string,
+) {
+  const artistRole =
+    await this.databaseService.artistRole.findFirst({
+      where: {
+        id,
+        deletedAt: null,
+      },
+    });
+
+  if (!artistRole) {
+    throw new NotFoundException('Artist role not found');
+  }
+
+  const name =
+    dto.name !== undefined
+      ? dto.name.trim()
+      : artistRole.name;
+
+  // Check duplicate artist role name.
+  if (
+    dto.name !== undefined &&
+    name.toLowerCase() !== artistRole.name.toLowerCase()
   ) {
-    const artistRole =
+    const existingArtistRole =
       await this.databaseService.artistRole.findFirst({
         where: {
-          id,
+          name: {
+            equals: name,
+            mode: 'insensitive',
+          },
           deletedAt: null,
+          NOT: {
+            id: artistRole.id,
+          },
         },
       });
 
-    if (!artistRole) {
-      throw new NotFoundException(
-        'Artist role not found',
+    if (existingArtistRole) {
+      throw new ConflictException(
+        'Artist role name already exists',
       );
     }
-
-    let code: string | undefined;
-
-    if (dto.code !== undefined) {
-      code = this.normalizeCode(dto.code);
-
-      if (code !== artistRole.code) {
-        const existingArtistRole =
-          await this.databaseService.artistRole.findUnique({
-            where: {
-              code,
-            },
-          });
-
-        if (existingArtistRole) {
-          throw new ConflictException(
-            'Artist role code already exists',
-          );
-        }
-      }
-    }
-
-    const updatedArtistRole =
-      await this.databaseService.artistRole.update({
-        where: {
-          id: artistRole.id,
-        },
-        data: {
-          ...(dto.name !== undefined && {
-            name: dto.name.trim(),
-          }),
-
-          ...(code !== undefined && {
-            code,
-          }),
-
-          ...(dto.sortOrder !== undefined && {
-            sortOrder: dto.sortOrder,
-          }),
-
-          ...(image !== undefined && {
-            image,
-          }),
-        },
-      });
-
-    /**
-     * Remove old image after successful DB update.
-     */
-    if (
-      image !== undefined &&
-      artistRole.image &&
-      artistRole.image !== image
-    ) {
-      try {
-        await this.storageService.delete(
-          artistRole.image,
-        );
-      } catch (error) {
-        console.error(
-          'Failed to delete old artist role image:',
-          error,
-        );
-      }
-    }
-
-    return updatedArtistRole;
   }
+
+  const updatedArtistRole =
+    await this.databaseService.artistRole.update({
+      where: {
+        id: artistRole.id,
+      },
+      data: {
+        ...(dto.name !== undefined && {
+          name,
+        }),
+
+        ...(dto.sortOrder !== undefined && {
+          sortOrder: dto.sortOrder,
+        }),
+
+        ...(image !== undefined && {
+          image,
+        }),
+      },
+    });
+
+  /**
+   * Remove old image after successful DB update.
+   */
+  if (
+    image !== undefined &&
+    artistRole.image &&
+    artistRole.image !== image
+  ) {
+    try {
+      await this.storageService.delete(artistRole.image);
+    } catch (error) {
+      console.error(
+        'Failed to delete old artist role image:',
+        error,
+      );
+    }
+  }
+
+  return updatedArtistRole;
+}
+
 
   /**
    * Update status.

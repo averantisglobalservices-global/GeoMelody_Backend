@@ -13,10 +13,7 @@ export class UpdateArtistRoleDto {
   @MaxLength(100)
   name?: string;
 
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  code?: string;
+  
 
   @IsOptional()
   @Type(() => Number)

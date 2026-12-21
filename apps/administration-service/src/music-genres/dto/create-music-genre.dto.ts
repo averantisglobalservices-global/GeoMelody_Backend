@@ -14,11 +14,6 @@ export class CreateMusicGenreDto {
   @MaxLength(100)
   name!: string;
 
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
-  code!: string;
-
   @IsOptional()
   @Type(() => Number)
   @IsInt()

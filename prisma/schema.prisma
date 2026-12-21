@@ -469,7 +469,7 @@ model AuditLog {
 
 model MusicGenre {
   id        String    @id @default(uuid())
-  code      String    @unique
+  
   name      String
   image     String?
   status    Int       @default(1)

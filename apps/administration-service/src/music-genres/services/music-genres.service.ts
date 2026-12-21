@@ -48,12 +48,67 @@ export class MusicGenresService {
     return musicGenre;
   }
 
-  async create(
-    dto: CreateMusicGenreDto,
-    image?: string,
-  ) {
-    const code = this.normalizeCode(dto.code);
+async create(
+  dto: CreateMusicGenreDto,
+  image?: string,
+) {
+  const code = dto.code?.trim()
+    ? this.normalizeCode(dto.code)
+    : this.normalizeCode(dto.name);
 
+  const existingGenre =
+    await this.databaseService.musicGenre.findUnique({
+      where: {
+        code,
+      },
+    });
+
+  if (existingGenre) {
+    throw new ConflictException(
+      'Music genre code already exists',
+    );
+  }
+
+  return this.databaseService.musicGenre.create({
+    data: {
+      name: dto.name.trim(),
+      code,
+      image: image ?? null,
+      status: 1,
+      sortOrder: dto.sortOrder ?? 0,
+    },
+  });
+}
+
+  
+async update(
+  id: string,
+  dto: UpdateMusicGenreDto,
+  image?: string,
+) {
+  const musicGenre =
+    await this.databaseService.musicGenre.findFirst({
+      where: {
+        id,
+        deletedAt: null,
+      },
+    });
+
+  if (!musicGenre) {
+    throw new NotFoundException('Music genre not found');
+  }
+
+  let code: string | undefined;
+
+  // Use the provided code, or generate it from the updated name.
+  if (dto.code !== undefined) {
+    code = this.normalizeCode(dto.code);
+  } else if (dto.name !== undefined) {
+    code = this.normalizeCode(dto.name);
+  }
+
+  // Check duplicate code only when the code is changing.
+  if (code !== undefined && code !== musicGenre.code) {
     const existingGenre =
       await this.databaseService.musicGenre.findUnique({
         where: {
@@ -66,110 +121,51 @@ export class MusicGenresService {
         'Music genre code already exists',
       );
     }
+  }
 
-    return this.databaseService.musicGenre.create({
+  const updatedMusicGenre =
+    await this.databaseService.musicGenre.update({
+      where: {
+        id: musicGenre.id,
+      },
       data: {
-        name: dto.name.trim(),
-        code,
-        image: image ?? null,
-        status: 1,
-        sortOrder: dto.sortOrder ?? 0,
+        ...(dto.name !== undefined && {
+          name: dto.name.trim(),
+        }),
+
+        ...(code !== undefined && {
+          code,
+        }),
+
+        ...(dto.sortOrder !== undefined && {
+          sortOrder: dto.sortOrder,
+        }),
+
+        ...(image !== undefined && {
+          image,
+        }),
       },
     });
-  }
 
-  async update(
-    id: string,
-    dto: UpdateMusicGenreDto,
-    image?: string,
+  // Delete the previous image after successful database update.
+  if (
+    image !== undefined &&
+    musicGenre.image &&
+    musicGenre.image !== image
   ) {
-    const musicGenre =
-      await this.databaseService.musicGenre.findFirst({
-        where: {
-          id,
-          deletedAt: null,
-        },
-      });
-
-    if (!musicGenre) {
-      throw new NotFoundException('Music genre not found');
+    try {
+      await this.storageService.delete(musicGenre.image);
+    } catch (error) {
+      console.error(
+        'Failed to delete old music genre image:',
+        error,
+      );
     }
-
-    let code: string | undefined;
-
-    if (dto.code !== undefined) {
-      code = this.normalizeCode(dto.code);
-
-      if (code !== musicGenre.code) {
-        const existingGenre =
-          await this.databaseService.musicGenre.findUnique({
-            where: {
-              code,
-            },
-          });
-
-        if (existingGenre) {
-          throw new ConflictException(
-            'Music genre code already exists',
-          );
-        }
-      }
-    }
-
-    const updatedMusicGenre =
-      await this.databaseService.musicGenre.update({
-        where: {
-          id: musicGenre.id,
-        },
-        data: {
-          ...(dto.name !== undefined && {
-            name: dto.name.trim(),
-          }),
-
-          ...(code !== undefined && {
-            code,
-          }),
-
-          ...(dto.sortOrder !== undefined && {
-            sortOrder: dto.sortOrder,
-          }),
-
-          ...(image !== undefined && {
-            image,
-          }),
-        },
-      });
-
-    /*
-     * If a new image was uploaded successfully and the database
-     * was updated successfully, remove the previous image.
-     */
-    if (
-      image !== undefined &&
-      musicGenre.image &&
-      musicGenre.image !== image
-    ) {
-      try {
-        await this.storageService.delete(
-          musicGenre.image,
-        );
-      } catch (error) {
-        /*
-         * Do not fail the API request because old-file cleanup
-         * failed after the database update succeeded.
-         *
-         * In production, this can be replaced with a background
-         * cleanup job / queue.
-         */
-        console.error(
-          'Failed to delete old music genre image:',
-          error,
-        );
-      }
-    }
-
-    return updatedMusicGenre;
   }
+
+  return updatedMusicGenre;
+}
+
 
   async updateStatus(
     id: string,

@@ -1071,6 +1071,7 @@ async function seedRoles() {
 
   for (const role of roles) {
     await prisma.role.upsert({
+      
       where: {
         code: role.code,
       },

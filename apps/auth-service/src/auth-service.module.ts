@@ -16,6 +16,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
 import { ArtistAuthModule } from './auth/artist/artist-auth.module';
 import { LocationsModule } from './locations/locations.module';
+import { UserAuthModule } from './auth/user/user-auth.module';
 //import { PermissionsGuard } from './auth/guards/permissions.guard';
 
 @Module({
@@ -61,6 +62,7 @@ import { LocationsModule } from './locations/locations.module';
     }),
      ArtistAuthModule,
      LocationsModule,
+     UserAuthModule,
   ],
 
   controllers: [

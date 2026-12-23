@@ -11,23 +11,30 @@ import { RegistrationOtpService } from '../artist/services/registration-otp.serv
 import { UserAuthTokenService } from './services/user-auth-token.service';
 import { UserProfileService } from './services/user-profile.service';
 import { UserProfileController } from './controllers/user-profile.controller';
+import { UserHomeController } from './controllers/user-home.controller';
+import { UserHomeService } from './services/user-home.service';
+import { StorageModule } from '@geomelody/storage';
 @Module({
   imports: [
     DatabaseModule,
     GeoMelodyConfigModule,
+    StorageModule,
   ],
   controllers: [
     UserAuthController,
     UserProfileController,
+    UserHomeController,
   ],
   providers: [
     UserAuthService,
     RegistrationOtpService,
     UserAuthTokenService,
     UserProfileService,
+    UserHomeService,
   ],
   exports: [
     UserAuthService,
+    UserHomeService,
   ],
 })
 export class UserAuthModule {}

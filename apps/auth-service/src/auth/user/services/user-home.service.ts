@@ -50,9 +50,14 @@ export class UserHomeService {
       });
 
     return {
-      success: true,
-      message: 'Languages retrieved successfully.',
-      data: languages,
-    };
+    success: true,
+    message: 'Languages retrieved successfully.',
+    data: languages.map((language) => ({
+      ...language,
+      image: language.image
+        ? this.storageService.getUrl(language.image)
+        : null,
+    })),
+  };
   }
 }

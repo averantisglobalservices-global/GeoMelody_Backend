@@ -44,7 +44,7 @@ export class UserProfileService {
     }
 
     const firstName = dto.firstName.trim();
-    const lastName = dto.lastName.trim();
+   // const lastName = dto.lastName.trim();
 
     const updatedUser = await this.database.user.update({
       where: {
@@ -52,7 +52,7 @@ export class UserProfileService {
       },
       data: {
         firstName,
-        lastName,
+        // lastName,
         profileCompletionPercentage: 100,
       },
       include: {

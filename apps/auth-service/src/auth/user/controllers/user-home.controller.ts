@@ -6,15 +6,16 @@ import {
 } from '@nestjs/common';
 
 import {
-  JwtAuthGuard,
+  // UserJwtAuthGuard,
   Roles,
   RolesGuard,
 } from '@geomelody/auth';
 
 import { UserHomeService } from '../services/user-home.service';
+import { UserJwtAuthGuard } from '../guards/user-jwt-auth.guard';
 
 @Controller('api/v1/user/home')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(UserJwtAuthGuard, RolesGuard)
 @Roles('LISTENER')
 export class UserHomeController {
   constructor(

@@ -1,4 +1,3 @@
-
 import {
   IsNotEmpty,
   IsString,
@@ -14,8 +13,6 @@ export class VerifyOtpDto {
 
   @IsString()
   @IsNotEmpty()
-  @Matches(/^[0-9]{4}$/, {
-    message: 'OTP must contain exactly 4 digits.',
-  })
+  @Matches(/^[0-9]{4}$/)
   otp!: string;
 }

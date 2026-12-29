@@ -16,6 +16,7 @@ import {
 
 import { UserProfileService } from '../services/user-profile.service';
 import { UpdateUserProfileDto } from '../dto/update-user-profile.dto';
+import { UserJwtAuthGuard } from '../guards/user-jwt-auth.guard';
 
 type AuthenticatedRequest = Request & {
   user: {
@@ -25,7 +26,7 @@ type AuthenticatedRequest = Request & {
 };
 
 @Controller('api/v1/user/profile')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@UseGuards(UserJwtAuthGuard, RolesGuard)
 @Roles('LISTENER')
 export class UserProfileController {
   constructor(

@@ -14,6 +14,7 @@ import { UserProfileController } from './controllers/user-profile.controller';
 import { UserHomeController } from './controllers/user-home.controller';
 import { UserHomeService } from './services/user-home.service';
 import { StorageModule } from '@geomelody/storage';
+import { UserJwtAuthGuard } from './guards/user-jwt-auth.guard';
 @Module({
   imports: [
     DatabaseModule,
@@ -31,10 +32,13 @@ import { StorageModule } from '@geomelody/storage';
     UserAuthTokenService,
     UserProfileService,
     UserHomeService,
+    UserJwtAuthGuard,
+
   ],
   exports: [
     UserAuthService,
     UserHomeService,
+    UserJwtAuthGuard,
   ],
 })
 export class UserAuthModule {}

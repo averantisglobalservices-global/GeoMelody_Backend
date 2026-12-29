@@ -22,6 +22,11 @@ enum ArtistRegistrationStatus {
   EXPIRED
 }
 
+enum UserSubscriptionBillingInterval {
+  MONTHLY
+  YEARLY
+}
+
 // ============================================================
 // USER
 // ============================================================
@@ -33,6 +38,7 @@ model User {
 
   countryCode String?
   mobile      String?
+  countryCallCode String?
 
   passwordHash String?
 
@@ -75,6 +81,9 @@ model User {
 
   artistProfile ArtistProfile?
 
+  userDevices UserDevice[]
+  deviceSwitchChallenges DeviceSwitchChallenge[]
+
   @@unique([countryCode, mobile])
   @@index([roleId])
   @@index([status])
@@ -83,12 +92,53 @@ model User {
   @@index([lastLoginAt])
 }
 
+model UserDevice {
+  id String @id @default(uuid())
+
+  userId   String
+  deviceId String @db.VarChar(255)
+
+  deviceName   String?
+  deviceType   String?
+  platform     String?
+  manufacturer String?
+  model        String?
+
+  osVersion  String?
+  appVersion String?
+  appBuild   String?
+
+  ipAddress String?
+  userAgent String?
+  pushToken String?
+
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  lastActiveAt DateTime?
+  revokedAt    DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, deviceId])
+  @@index([userId, isActive])
+  @@index([deviceId])
+  @@index([createdAt])
+}
 
 model UserLoginOtp {
   id String @id @default(uuid())
 
-  countryCode String
-  mobile      String
+  countryCode     String
+  countryCallCode String?
+  mobile          String
+
+  deviceId String?
+
+  deviceInfo Json?
 
   otpHash   String
   expiresAt DateTime
@@ -98,8 +148,27 @@ model UserLoginOtp {
   createdAt  DateTime @default(now())
 
   @@index([countryCode, mobile])
+  @@index([deviceId])
   @@index([expiresAt])
   @@index([createdAt])
+}
+
+
+model DeviceSwitchChallenge {
+  id              String    @id @default(uuid())
+  userId          String
+  currentDeviceId String
+  newDeviceId     String
+  deviceInfo      Json?
+  tokenHash       String    @unique
+  expiresAt       DateTime
+  usedAt          DateTime?
+  createdAt       DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 model ArtistLoginOtp {
@@ -205,7 +274,8 @@ model RolePermission {
 model RefreshToken {
   id String @id @default(uuid())
 
-  userId String
+  userId   String
+  deviceId String?
 
   tokenHash String
 
@@ -217,6 +287,7 @@ model RefreshToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([deviceId])
   @@index([expiresAt])
   @@index([revokedAt])
 }
@@ -487,8 +558,8 @@ model AuditLog {
 }
 
 model MusicGenre {
-  id        String    @id @default(uuid())
-  
+  id String @id @default(uuid())
+
   name      String
   image     String?
   status    Int       @default(1)
@@ -738,23 +809,23 @@ model ArtistSocialProfileOther {
 }
 
 model EventType {
-  id          String   @id @default(uuid())
-  name        String   @unique
-  code        String   @unique
+  id          String  @id @default(uuid())
+  name        String  @unique
+  code        String  @unique
   description String?
-  isActive    Boolean  @default(true)
-  sortOrder   Int      @default(0)
+  isActive    Boolean @default(true)
+  sortOrder   Int     @default(0)
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([isActive, sortOrder])
 }
 
 model Language {
   id        String    @id @default(uuid())
- code String
-  name      String    
+  code      String
+  name      String
   image     String?
   status    Int       @default(1)
   sortOrder Int       @default(0)
@@ -766,4 +837,45 @@ model Language {
   @@index([status])
   @@index([deletedAt])
   @@index([sortOrder])
+}
+
+model UserSubscriptionPlan {
+  id          String  @id @default(uuid()) @db.Uuid
+  countryCode String  @db.VarChar(2)
+  name        String  @db.VarChar(100)
+  description String? @db.Text
+
+  price    Decimal @db.Decimal(10, 2)
+  currency String  @db.VarChar(3)
+
+  billingInterval UserSubscriptionBillingInterval
+
+  isRecommended Boolean @default(false)
+  status        Int     @default(1)
+  sortOrder     Int     @default(0)
+
+  features UserSubscriptionPlanFeature[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([countryCode, status])
+  @@index([countryCode, deletedAt])
+  @@map("user_subscription_plans")
+}
+
+model UserSubscriptionPlanFeature {
+  id                     String @id @default(uuid()) @db.Uuid
+  userSubscriptionPlanId String @db.Uuid
+  title                  String @db.VarChar(255)
+  sortOrder              Int    @default(0)
+
+  userSubscriptionPlan UserSubscriptionPlan @relation(fields: [userSubscriptionPlanId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userSubscriptionPlanId, sortOrder])
+  @@map("user_subscription_plan_features")
 }

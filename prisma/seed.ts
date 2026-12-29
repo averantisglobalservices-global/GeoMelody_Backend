@@ -295,6 +295,33 @@ const permissions = [
   name: 'Update Subscription Plans',
   description: 'Update subscription plans',
 },
+
+
+{
+  code: 'USER_SUBSCRIPTION_PLAN_VIEW',
+  name: 'View User Subscription Plans',
+  description: 'View user subscription plan master data',
+},
+{
+  code: 'USER_SUBSCRIPTION_PLAN_CREATE',
+  name: 'Create User Subscription Plans',
+  description: 'Create user subscription plans',
+},
+{
+  code: 'USER_SUBSCRIPTION_PLAN_UPDATE',
+  name: 'Update User Subscription Plans',
+  description: 'Update user subscription plan details and features',
+},
+{
+  code: 'USER_SUBSCRIPTION_PLAN_DELETE',
+  name: 'Delete User Subscription Plans',
+  description: 'Soft delete user subscription plans',
+},
+{
+  code: 'USER_SUBSCRIPTION_PLAN_STATUS_UPDATE',
+  name: 'Update User Subscription Plan Status',
+  description: 'Activate or deactivate user subscription plans',
+},
 // {
 //   code: 'SUBSCRIPTION_PLAN_DELETE',
 //   name: 'Delete Subscription Plans',
@@ -615,46 +642,14 @@ const roles = [
 // ============================================================
 
 const musicGenres = [
-  {
-    code: 'POP',
-    name: 'Pop',
-    sortOrder: 1,
-  },
-  {
-    code: 'ROCK',
-    name: 'Rock',
-    sortOrder: 2,
-  },
-  {
-    code: 'HIP_HOP',
-    name: 'Hip-Hop',
-    sortOrder: 3,
-  },
-  {
-    code: 'CLASSICAL',
-    name: 'Classical',
-    sortOrder: 4,
-  },
-  {
-    code: 'RAP',
-    name: 'Rap',
-    sortOrder: 5,
-  },
-  {
-    code: 'JAZZ',
-    name: 'Jazz',
-    sortOrder: 6,
-  },
-  {
-    code: 'FOLK',
-    name: 'Folk',
-    sortOrder: 7,
-  },
-  {
-    code: 'ELECTRONIC',
-    name: 'Electronic',
-    sortOrder: 8,
-  },
+  { name: 'Pop', sortOrder: 1 },
+  { name: 'Rock', sortOrder: 2 },
+  { name: 'Hip-Hop', sortOrder: 3 },
+  { name: 'Classical', sortOrder: 4 },
+  { name: 'Rap', sortOrder: 5 },
+  { name: 'Jazz', sortOrder: 6 },
+  { name: 'Folk', sortOrder: 7 },
+  { name: 'Electronic', sortOrder: 8 },
 ] as const;
 
 // ============================================================
@@ -673,41 +668,13 @@ const languages = [
 ] as const;
 
 const artistRoles = [
-  {
-    code: 'SINGER',
-    name: 'Singer',
-    sortOrder: 1,
-  },
-  {
-    code: 'COMPOSER',
-    name: 'Composer',
-    sortOrder: 2,
-  },
-  {
-    code: 'LYRICIST',
-    name: 'Lyricist',
-    sortOrder: 3,
-  },
-  {
-    code: 'RAPPER',
-    name: 'Rapper',
-    sortOrder: 4,
-  },
-  {
-    code: 'DJ',
-    name: 'DJ',
-    sortOrder: 5,
-  },
-  {
-    code: 'REMIXER',
-    name: 'Remixer',
-    sortOrder: 6,
-  },
-  {
-    code: 'ELECTRONIC_MUSIC_ARTIST',
-    name: 'Electronic Music Artist',
-    sortOrder: 7,
-  },
+  { name: 'Singer', sortOrder: 1 },
+  { name: 'Composer', sortOrder: 2 },
+  { name: 'Lyricist', sortOrder: 3 },
+  { name: 'Rapper', sortOrder: 4 },
+  { name: 'DJ', sortOrder: 5 },
+  { name: 'Remixer', sortOrder: 6 },
+  { name: 'Electronic Music Artist', sortOrder: 7 },
 ] as const;
 
 
@@ -910,6 +877,12 @@ const rolePermissions: Record<string, string[]> = {
     'PAYMENT_VIEW',
     'SUBSCRIPTION_VIEW',
     'SUBSCRIPTION_MANAGE',
+
+    'USER_SUBSCRIPTION_PLAN_VIEW',
+'USER_SUBSCRIPTION_PLAN_CREATE',
+'USER_SUBSCRIPTION_PLAN_UPDATE',
+'USER_SUBSCRIPTION_PLAN_DELETE',
+'USER_SUBSCRIPTION_PLAN_STATUS_UPDATE',
 
     'REPORT_VIEW',
     'REPORT_MANAGE',
@@ -1168,92 +1141,80 @@ async function seedMusicGenres() {
   console.log('Seeding music genres...');
 
   for (const genre of musicGenres) {
-    await prisma.musicGenre.upsert({
+    const existingGenre = await prisma.musicGenre.findFirst({
       where: {
-        code: genre.code,
-      },
-
-      update: {
-        name: genre.name,
-        status: 1,
-        sortOrder: genre.sortOrder,
+        name: {
+          equals: genre.name,
+          mode: 'insensitive',
+        },
         deletedAt: null,
       },
-
-      create: {
-        code: genre.code,
-        name: genre.name,
-        status: 1,
-        sortOrder: genre.sortOrder,
-      },
     });
+
+    if (existingGenre) {
+      await prisma.musicGenre.update({
+        where: {
+          id: existingGenre.id,
+        },
+        data: {
+          name: genre.name,
+          status: 1,
+          sortOrder: genre.sortOrder,
+          deletedAt: null,
+        },
+      });
+    } else {
+      await prisma.musicGenre.create({
+        data: {
+          name: genre.name,
+          status: 1,
+          sortOrder: genre.sortOrder,
+        },
+      });
+    }
   }
 
-  // ============================================================
-// SEED LANGUAGES
-// ============================================================
-
-async function seedLanguages() {
-  console.log('Seeding languages...');
-
-  for (const language of languages) {
-    await prisma.language.upsert({
-      where: {
-        code: language.code,
-      },
-
-      update: {
-        name: language.name,
-        status: 1,
-        sortOrder: language.sortOrder,
-        deletedAt: null,
-      },
-
-      create: {
-        code: language.code,
-        name: language.name,
-        status: 1,
-        sortOrder: language.sortOrder,
-      },
-    });
-  }
-
-  console.log(
-    `Seeded ${languages.length} languages.`,
-  );
-}
-
-  console.log(
-    `Seeded ${musicGenres.length} music genres.`,
-  );
+  console.log(`Seeded ${musicGenres.length} music genres.`);
 }
 
 async function seedArtistRoles() {
   console.log('Seeding artist roles...');
 
   for (const role of artistRoles) {
-    await prisma.artistRole.upsert({
+    const existingRole = await prisma.artistRole.findFirst({
       where: {
-        code: role.code,
-      },
-      update: {
-        name: role.name,
-        status: 1,
-        sortOrder: role.sortOrder,
+        name: {
+          equals: role.name,
+          mode: 'insensitive',
+        },
         deletedAt: null,
       },
-      create: {
-        code: role.code,
-        name: role.name,
-        status: 1,
-        sortOrder: role.sortOrder,
-      },
     });
+
+    if (existingRole) {
+      await prisma.artistRole.update({
+        where: {
+          id: existingRole.id,
+        },
+        data: {
+          name: role.name,
+          status: 1,
+          sortOrder: role.sortOrder,
+          deletedAt: null,
+        },
+      });
+    } else {
+      await prisma.artistRole.create({
+        data: {
+          name: role.name,
+          status: 1,
+          sortOrder: role.sortOrder,
+        },
+      });
+    }
   }
 
-  console.log(
-    `Seeded ${artistRoles.length} artist roles.`,
-  );
+  console.log(`Seeded ${artistRoles.length} artist roles.`);
 }
 
 async function seedInstruments() {
@@ -1295,30 +1256,41 @@ async function seedLanguages() {
   console.log('Seeding languages...');
 
   for (const language of languages) {
-    await prisma.language.upsert({
+    const existingLanguage = await prisma.language.findFirst({
       where: {
-        code: language.code,
-      },
-
-      update: {
-        name: language.name,
-        status: 1,
-        sortOrder: language.sortOrder,
+        name: {
+          equals: language.name,
+          mode: 'insensitive',
+        },
         deletedAt: null,
       },
-
-      create: {
-        code: language.code,
-        name: language.name,
-        status: 1,
-        sortOrder: language.sortOrder,
-      },
     });
+
+    if (existingLanguage) {
+      await prisma.language.update({
+        where: {
+          id: existingLanguage.id,
+        },
+        data: {
+          name: language.name,
+          status: 1,
+          sortOrder: language.sortOrder,
+          deletedAt: null,
+        },
+      });
+    } else {
+      await prisma.language.create({
+        data: {
+          code: language.code,
+          name: language.name,
+          status: 1,
+          sortOrder: language.sortOrder,
+        },
+      });
+    }
   }
 
-  console.log(
-    `Seeded ${languages.length} languages.`,
-  );
+  console.log(`Seeded ${languages.length} languages.`);
 }
 
 

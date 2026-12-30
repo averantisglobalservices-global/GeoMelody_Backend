@@ -197,7 +197,38 @@ const permissions = [
     description: 'Activate or deactivate music genre master data',
   },
 
-    // ----------------------------------------------------------
+
+  // ----------------------------------------------------------
+  // PLAN TYPE MASTER
+  // ----------------------------------------------------------
+
+  {
+    code: 'PLAN_TYPE_VIEW',
+    name: 'View Plan Types',
+    description: 'View plan type master data',
+  },
+  {
+    code: 'PLAN_TYPE_CREATE',
+    name: 'Create Plan Types',
+    description: 'Create plan type master data',
+  },
+  {
+    code: 'PLAN_TYPE_UPDATE',
+    name: 'Update Plan Types',
+    description: 'Update plan type master data',
+  },
+  {
+    code: 'PLAN_TYPE_DELETE',
+    name: 'Delete Plan Types',
+    description: 'Soft delete plan type master data',
+  },
+  {
+    code: 'PLAN_TYPE_STATUS_UPDATE',
+    name: 'Update Plan Type Status',
+    description: 'Activate or deactivate plan type master data',
+  },
+
+  // ----------------------------------------------------------
   // LANGUAGE MASTER
   // ----------------------------------------------------------
 
@@ -284,54 +315,54 @@ const permissions = [
   },
 
   // Subscription Plans
-{
-  code: 'SUBSCRIPTION_PLAN_VIEW',
-  name: 'View Subscription Plans',
-  description: 'View subscription plans',
-},
+  {
+    code: 'SUBSCRIPTION_PLAN_VIEW',
+    name: 'View Subscription Plans',
+    description: 'View subscription plans',
+  },
 
-{
-  code: 'SUBSCRIPTION_PLAN_UPDATE',
-  name: 'Update Subscription Plans',
-  description: 'Update subscription plans',
-},
+  {
+    code: 'SUBSCRIPTION_PLAN_UPDATE',
+    name: 'Update Subscription Plans',
+    description: 'Update subscription plans',
+  },
 
 
-{
-  code: 'USER_SUBSCRIPTION_PLAN_VIEW',
-  name: 'View User Subscription Plans',
-  description: 'View user subscription plan master data',
-},
-{
-  code: 'USER_SUBSCRIPTION_PLAN_CREATE',
-  name: 'Create User Subscription Plans',
-  description: 'Create user subscription plans',
-},
-{
-  code: 'USER_SUBSCRIPTION_PLAN_UPDATE',
-  name: 'Update User Subscription Plans',
-  description: 'Update user subscription plan details and features',
-},
-{
-  code: 'USER_SUBSCRIPTION_PLAN_DELETE',
-  name: 'Delete User Subscription Plans',
-  description: 'Soft delete user subscription plans',
-},
-{
-  code: 'USER_SUBSCRIPTION_PLAN_STATUS_UPDATE',
-  name: 'Update User Subscription Plan Status',
-  description: 'Activate or deactivate user subscription plans',
-},
-// {
-//   code: 'SUBSCRIPTION_PLAN_DELETE',
-//   name: 'Delete Subscription Plans',
-//   description: 'Delete subscription plans',
-// },
-// {
-//   code: 'SUBSCRIPTION_PLAN_STATUS_UPDATE',
-//   name: 'Update Subscription Plan Status',
-//   description: 'Activate or deactivate subscription plans',
-// },
+  {
+    code: 'USER_SUBSCRIPTION_PLAN_VIEW',
+    name: 'View User Subscription Plans',
+    description: 'View user subscription plan master data',
+  },
+  {
+    code: 'USER_SUBSCRIPTION_PLAN_CREATE',
+    name: 'Create User Subscription Plans',
+    description: 'Create user subscription plans',
+  },
+  {
+    code: 'USER_SUBSCRIPTION_PLAN_UPDATE',
+    name: 'Update User Subscription Plans',
+    description: 'Update user subscription plan details and features',
+  },
+  {
+    code: 'USER_SUBSCRIPTION_PLAN_DELETE',
+    name: 'Delete User Subscription Plans',
+    description: 'Soft delete user subscription plans',
+  },
+  {
+    code: 'USER_SUBSCRIPTION_PLAN_STATUS_UPDATE',
+    name: 'Update User Subscription Plan Status',
+    description: 'Activate or deactivate user subscription plans',
+  },
+  // {
+  //   code: 'SUBSCRIPTION_PLAN_DELETE',
+  //   name: 'Delete Subscription Plans',
+  //   description: 'Delete subscription plans',
+  // },
+  // {
+  //   code: 'SUBSCRIPTION_PLAN_STATUS_UPDATE',
+  //   name: 'Update Subscription Plan Status',
+  //   description: 'Activate or deactivate subscription plans',
+  // },
 
   // ----------------------------------------------------------
 
@@ -879,10 +910,16 @@ const rolePermissions: Record<string, string[]> = {
     'SUBSCRIPTION_MANAGE',
 
     'USER_SUBSCRIPTION_PLAN_VIEW',
-'USER_SUBSCRIPTION_PLAN_CREATE',
-'USER_SUBSCRIPTION_PLAN_UPDATE',
-'USER_SUBSCRIPTION_PLAN_DELETE',
-'USER_SUBSCRIPTION_PLAN_STATUS_UPDATE',
+    'USER_SUBSCRIPTION_PLAN_CREATE',
+    'USER_SUBSCRIPTION_PLAN_UPDATE',
+    'USER_SUBSCRIPTION_PLAN_DELETE',
+    'USER_SUBSCRIPTION_PLAN_STATUS_UPDATE',
+
+    'PLAN_TYPE_VIEW',
+    'PLAN_TYPE_CREATE',
+    'PLAN_TYPE_UPDATE',
+    'PLAN_TYPE_DELETE',
+    'PLAN_TYPE_STATUS_UPDATE',
 
     'REPORT_VIEW',
     'REPORT_MANAGE',
@@ -1044,7 +1081,7 @@ async function seedRoles() {
 
   for (const role of roles) {
     await prisma.role.upsert({
-      
+
       where: {
         code: role.code,
       },
@@ -1502,7 +1539,7 @@ async function main() {
 
   await seedMusicGenres();
 
-  
+
 
   await seedArtistRoles();
 

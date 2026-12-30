@@ -16,6 +16,7 @@ import { ArtistRolesModule } from './artist-roles/artist-roles.module';
 import { InstrumentsModule } from './instruments/instruments.module';
 import { LanguagesModule } from './languages/languages.module';
 import { UserSubscriptionPlansModule } from './user-subscription-plans/user-subscription-plans.module';
+import { PlanTypesModule } from './plan-types/plan-types.module';
 
 @Module({
   imports: [
@@ -106,7 +107,7 @@ import { UserSubscriptionPlansModule } from './user-subscription-plans/user-subs
     InstrumentsModule,
     LanguagesModule,
     UserSubscriptionPlansModule,
-
+    PlanTypesModule,
   ],
 })
 export class AdministrationServiceModule {}

@@ -328,21 +328,31 @@ export class UserAuthService {
       throw error;
     }
 
+    // return {
+    //   success: true,
+    //   message: 'OTP sent successfully.',
+    //   loginId: loginOtp.id,
+
+    //   // Development/testing only.
+    //   ...(process.env.NODE_ENV !== 'production'
+    //     ? { otp }
+    //     : {}),
+
+
+    //   otpExpiresAt: expiresAt,
+    //   resendAvailableIn:
+    //     this.OTP_RESEND_COOLDOWN_SECONDS,
+    //   nextStep: 'VERIFY_OTP',
+    // };
     return {
-      success: true,
-      message: 'OTP sent successfully.',
-      loginId: loginOtp.id,
-
-      // Development/testing only.
-      ...(process.env.NODE_ENV !== 'production'
-        ? { otp }
-        : {}),
-
-      otpExpiresAt: expiresAt,
-      resendAvailableIn:
-        this.OTP_RESEND_COOLDOWN_SECONDS,
-      nextStep: 'VERIFY_OTP',
-    };
+  success: true,
+  message: 'OTP sent successfully.',
+  loginId: loginOtp.id,
+  otp, // OTP included in response
+  otpExpiresAt: expiresAt,
+  resendAvailableIn: this.OTP_RESEND_COOLDOWN_SECONDS,
+  nextStep: 'VERIFY_OTP',
+};
   }
 
   // ==========================================================

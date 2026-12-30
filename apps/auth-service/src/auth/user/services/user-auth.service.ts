@@ -332,12 +332,11 @@ export class UserAuthService {
       success: true,
       message: 'OTP sent successfully.',
       loginId: loginOtp.id,
-      
 
       // Development/testing only.
       ...(process.env.NODE_ENV !== 'production'
         ? { otp }
-        : { otp }),
+        : {otp}),
 
 
       otpExpiresAt: expiresAt,
@@ -345,14 +344,14 @@ export class UserAuthService {
         this.OTP_RESEND_COOLDOWN_SECONDS,
       nextStep: 'VERIFY_OTP',
     };
-  //   return {
-  // success: true,
-  // message: 'OTP sent successfully.',
-  // loginId: loginOtp.id,
-  // otp, // OTP included in response
-  // otpExpiresAt: expiresAt,
-  // resendAvailableIn: this.OTP_RESEND_COOLDOWN_SECONDS,
-  // nextStep: 'VERIFY_OTP',
+    return {
+  success: true,
+  message: 'OTP sent successfully.',
+  loginId: loginOtp.id,
+  otp, // OTP included in response
+  otpExpiresAt: expiresAt,
+  resendAvailableIn: this.OTP_RESEND_COOLDOWN_SECONDS,
+  nextStep: 'VERIFY_OTP',
 };
   }
 

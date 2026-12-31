@@ -45,7 +45,8 @@ export class UserSubscriptionPlansController {
   @Get(':id')
   @Permissions('USER_SUBSCRIPTION_PLAN_VIEW')
   async findOne(@Param('id') id: string) {
-    const data = await this.userSubscriptionPlansService.findOne(id);
+    const data =
+      await this.userSubscriptionPlansService.findOne(id);
 
     return {
       success: true,
@@ -57,8 +58,8 @@ export class UserSubscriptionPlansController {
   @Post()
   @Permissions('USER_SUBSCRIPTION_PLAN_CREATE')
   async create(@Body() dto: CreateUserSubscriptionPlanDto) {
-    console.log('CONTROLLER BODY:', dto);
-    const data = await this.userSubscriptionPlansService.create(dto);
+    const data =
+      await this.userSubscriptionPlansService.create(dto);
 
     return {
       success: true,
@@ -73,7 +74,8 @@ export class UserSubscriptionPlansController {
     @Param('id') id: string,
     @Body() dto: UpdateUserSubscriptionPlanDto,
   ) {
-    const data = await this.userSubscriptionPlansService.update(id, dto);
+    const data =
+      await this.userSubscriptionPlansService.update(id, dto);
 
     return {
       success: true,
@@ -88,10 +90,11 @@ export class UserSubscriptionPlansController {
     @Param('id') id: string,
     @Body() dto: UpdateUserSubscriptionPlanStatusDto,
   ) {
-    const data = await this.userSubscriptionPlansService.updateStatus(
-      id,
-      dto.status,
-    );
+    const data =
+      await this.userSubscriptionPlansService.updateStatus(
+        id,
+        dto.status,
+      );
 
     return {
       success: true,
@@ -103,7 +106,8 @@ export class UserSubscriptionPlansController {
   @Delete(':id')
   @Permissions('USER_SUBSCRIPTION_PLAN_DELETE')
   async remove(@Param('id') id: string) {
-    const data = await this.userSubscriptionPlansService.remove(id);
+    const data =
+      await this.userSubscriptionPlansService.remove(id);
 
     return {
       success: true,

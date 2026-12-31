@@ -24,6 +24,8 @@ enum ArtistRegistrationStatus {
 
 enum UserSubscriptionBillingInterval {
   MONTHLY
+  QUARTERLY
+  HALF_YEARLY
   YEARLY
 }
 
@@ -846,7 +848,7 @@ model UserSubscriptionPlan {
   price    Decimal @db.Decimal(10, 2)
   currency String  @db.VarChar(3)
 
-  billingInterval UserSubscriptionBillingInterval
+  billingIntervals UserSubscriptionPlanBillingInterval[]
 
   isRecommended Boolean @default(false)
   status        Int     @default(1)
@@ -866,6 +868,30 @@ model UserSubscriptionPlan {
   @@index([countryCode, status])
   @@index([countryCode, deletedAt])
   @@map("user_subscription_plans")
+}
+
+model UserSubscriptionPlanBillingInterval {
+  id                     String @id @default(uuid()) @db.Uuid
+  userSubscriptionPlanId String @db.Uuid
+
+  billingInterval UserSubscriptionBillingInterval
+
+  currentPrice    Decimal @db.Decimal(10, 2)
+  discountPercent Decimal @default(0) @db.Decimal(5, 2)
+  discountPrice   Decimal @db.Decimal(10, 2)
+  userSavePrice   Decimal @db.Decimal(10, 2)
+  perMonthPrice   Decimal @db.Decimal(10, 2)
+
+  enabled Boolean @default(true)
+
+  userSubscriptionPlan UserSubscriptionPlan @relation(fields: [userSubscriptionPlanId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userSubscriptionPlanId, billingInterval])
+  @@index([userSubscriptionPlanId])
+  @@map("user_subscription_plan_billing_intervals")
 }
 
 model UserSubscriptionPlanFeature {
